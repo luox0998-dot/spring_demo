@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  SpecializedMapper 的 SQL 映射文件
+  说明：
+  - resultMap 将表字段与实体属性进行一一映射
+  - 使用 useGeneratedKeys="true" 自动回填主键 id 到实体
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.springdemo.mapper.SpecializedMapper">
+
+    <!-- 字段-属性映射 -->
+    <resultMap id="SpecializedMap" type="com.example.springdemo.domain.Specialized">
+        <id     column="id"        property="id"/>
+        <result column="specializedname"  property="name"/>
+        <result column="xuefen"     property="num"/>
+    </resultMap>
+
+    <!-- 查询全部 -->
+    <select id="findAll" resultMap="SpecializedMap">
+        SELECT id, specializedname, xuefen
+        FROM specializeds
+        ORDER BY id DESC
+    </select>
+
+    <!-- 按条件查询（支持 id 精确、name/num 模糊） -->
+    <select id="getSpecializeds" parameterType="com.example.springdemo.domain.Specialized" resultMap="SpecializedMap">
+        SELECT id, specializedname, xuefen
+        FROM specializeds
+        <where>
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="name != null and name != ''">
+                AND specializedname LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="num != null and num != ''">
+                AND xuefen LIKE CONCAT('%', #{num}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!-- 新增记录（使用自增主键） -->
+    <insert id="insert" parameterType="com.example.springdemo.domain.Specialized"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO specializeds (specializedname, xuefen)
+        VALUES (#{name}, #{num})
+    </insert>
+
+    <!-- 按主键删除 -->
+    <delete id="deleteById" parameterType="com.example.springdemo.domain.Specialized">
+        DELETE FROM specializeds WHERE id = #{id}
+    </delete>
+
+    <!-- 按条件精确查询 -->
+    <select id="findBySpecializedname"
+            parameterType="com.example.springdemo.domain.Specialized"
+            resultMap="SpecializedMap">
+        SELECT id, specializedname, xuefen
+        FROM specializeds
+        <where>
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="name != null and name != ''">
+                AND specializedname = #{name}
+            </if>
+            <if test="num != null and num != ''">
+                AND xuefen = #{num}
+            </if>
+        </where>
+        LIMIT 1
+    </select>
+
+    <!-- 按 id 修改 -->
+    <update id="modify" parameterType="com.example.springdemo.domain.Specialized">
+        UPDATE specializeds
+        SET specializedname = #{name}, xuefen = #{num}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

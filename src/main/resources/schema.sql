@@ -1,0 +1,42 @@
+-- 初始化表结构（H2 内存数据库，MySQL 兼容模式）
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(64) NOT NULL,
+    email VARCHAR(128) NOT NULL
+);
+
+-- 学生表：用于管理学生基础信息
+CREATE TABLE IF NOT EXISTS students (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    studentname VARCHAR(64) NOT NULL,
+    email VARCHAR(128) NOT NULL,
+    `call` VARCHAR(128) NOT NULL,
+    num VARCHAR(11) NOT NULL
+    );
+-- 班级表
+CREATE TABLE IF NOT EXISTS calls (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    callname VARCHAR(128) NOT NULL,
+    college VARCHAR(128) NOT NULL
+);
+-- 计算机大赛表
+CREATE TABLE IF NOT EXISTS computers (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    computername VARCHAR(128) NOT NULL,
+    track VARCHAR(128) NOT NULL,
+    emil VARCHAR(128) NOT NULL,
+    num VARCHAR(11) NOT NULL
+);
+-- 专业表
+CREATE TABLE IF NOT EXISTS specializeds (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    specializedname VARCHAR(64) NOT NULL,
+    xuefen VARCHAR(128) NOT NULL
+);
+-- 课程表
+CREATE TABLE IF NOT EXISTS courses (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    coursename VARCHAR(128) NOT NULL,
+    teacher VARCHAR(128) NOT NULL,
+    xuefen VARCHAR(11) NOT NULL
+);

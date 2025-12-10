@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  UserMapper 的 SQL 映射文件
+  说明：
+  - resultMap 将表字段与实体属性进行一一映射
+  - 使用 useGeneratedKeys="true" 自动回填主键 id 到实体
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.springdemo.mapper.UserMapper">
+
+    <!-- 字段-属性映射 -->
+    <resultMap id="UserMap" type="com.example.springdemo.domain.User">
+        <id     column="id"        property="id"/>
+        <result column="username"  property="username"/>
+        <result column="email"     property="email"/>
+    </resultMap>
+
+    <!-- 查询全部 -->
+    <select id="findAll" resultMap="UserMap">
+        SELECT id, username, email FROM users ORDER BY id DESC
+    </select>
+
+    <!-- 按条件查询（支持 id 精确、username/email 模糊） -->
+    <select id="getUsers" parameterType="com.example.springdemo.domain.User" resultMap="UserMap">
+        SELECT id, username, email FROM users
+        <where>
+            <if test="id != null"> AND id = #{id} </if>
+            <if test="username != null and username != ''">
+                AND username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                AND email LIKE CONCAT('%', #{email}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!-- 新增用户（使用自增主键） -->
+    <insert id="insert" parameterType="com.example.springdemo.domain.User"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users (username, email)
+        VALUES (#{username}, #{email})
+    </insert>
+
+    <!-- 按主键删除用户 -->
+    <delete id="deleteById" parameterType="com.example.springdemo.domain.User">
+        DELETE FROM users WHERE id = #{id}
+    </delete>
+    <!-- 按用户名精确查询（参数：String username） -->
+    <select id="findByUsername" parameterType="com.example.springdemo.domain.User"
+            resultType="com.example.springdemo.domain.User">
+        SELECT * from users
+        <where>
+            <if test="id != null">
+                AND id =#{id}
+            </if>
+            <if test="username != null">
+                AND username =#{username}
+            </if>
+            <if test="email != null">
+                AND email =#{email}
+            </if>
+        </where>
+    </select>
+    <!--  按id修改用户名和邮箱  -->
+    <update id="modify" parameterType="com.example.springdemo.domain.User">
+        UPDATE users SET username = #{username}, email = #{email} WHERE id = #{id};
+    </update>
+
+</mapper>
+

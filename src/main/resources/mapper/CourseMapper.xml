@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.springdemo.mapper.CourseMapper">
+
+    <!-- 字段-属性映射 -->
+    <resultMap id="CourseMap" type="com.example.springdemo.domain.Course">
+        <id     column="id"    property="id"/>
+        <result column="coursename"  property="name"/>
+        <result column="teacher" property="teacher"/>
+        <result column="xuefen" property="num"/>
+    </resultMap>
+
+    <!-- 查询全部 -->
+    <select id="listAll" resultMap="CourseMap">
+        SELECT id, coursename AS name, teacher,xuefen AS num
+        FROM courses
+        ORDER BY id DESC
+    </select>
+
+    <!-- 条件查询（支持 id 精确、name/email 模糊） -->
+    <select id="search" parameterType="com.example.springdemo.domain.Course" resultMap="CourseMap">
+        SELECT id, coursename AS name,teacher,xuefen AS num
+        FROM courses
+        <where>
+            <if test="id != null"> AND id = #{id} </if>
+            <if test="name != null and name != ''">
+                AND coursename LIKE CONCAT('%', #{name}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!-- 新增学生（使用自增主键） -->
+    <insert id="add" parameterType="com.example.springdemo.domain.Course"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO courses (coursename,teacher,xuefen)
+        VALUES (#{name}, #{teacher}, #{num})
+    </insert>
+
+    <!-- 按主键删除课程 -->
+    <delete id="removeById" parameterType="com.example.springdemo.domain.Course">
+        DELETE FROM courses WHERE id = #{id}
+    </delete>
+
+    <!-- 按姓名/邮箱精确查询（可传入部分字段） -->
+    <select id="getByName" parameterType="com.example.springdemo.domain.Course" resultMap="CourseMap">
+        SELECT id, coursename AS name,xuefen AS num FROM courses
+        <where>
+            <if test="id != null"> AND id = #{id} </if>
+            <if test="name != null"> AND coursename = #{name} </if>
+
+            <if test="num != null"> AND email = #{num} </if>
+        </where>
+        LIMIT 1
+    </select>
+
+    <!--  按id修改姓名和邮箱  -->
+    <update id="update" parameterType="com.example.springdemo.domain.Course">
+        UPDATE courses SET
+            coursename = #{name}, teacher = #{teacher}, xuefen = #{num}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

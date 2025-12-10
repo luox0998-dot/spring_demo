@@ -1,0 +1,38 @@
+server:
+  port: 8080
+debug: true
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/spring_student?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8
+    username: root
+    password: 1234
+  sql:
+    init:
+      mode: always
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+logging:
+  level:
+    com.example.springdemo.mapper: debug
+    org.mybatis: debug
+    org.apache.ibatis: debug
+    org.springframework: info
+
+# PageHelper 配置
+  pagehelper:
+    helperDialect: mysql
+    reasonable: true
+    support-methods-arguments: true
+    params: count=countSql
+  jeecg:
+    # AI模型
+    ai-chat:
+      enabled: true
+      apiKey: sk-11536fdee8104654a45a24117e32f33b
+      model: deepseek-chat
+      apiHost: https://api.deepseek.com
+      timeout: 60
+

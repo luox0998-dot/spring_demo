@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.springdemo.mapper.CallMapper">
+
+    <!-- 字段-属性映射 -->
+    <resultMap id="CallMap" type="com.example.springdemo.domain.Clazz">
+        <id     column="id"    property="id"/>
+        <result column="callname"  property="callname"/>
+        <result column="college" property="college"/>
+    </resultMap>
+
+    <!-- 查询全部 -->
+    <select id="listAll" resultMap="CallMap">
+        SELECT id, callname, college FROM calls ORDER BY id DESC
+    </select>
+
+    <!-- 条件查询（支持 id 精确、callname/college 模糊） -->
+    <select id="search" parameterType="com.example.springdemo.domain.Clazz" resultMap="CallMap">
+        SELECT id, callname, college FROM calls
+        <where>
+            <if test="id != null"> AND id = #{id} </if>
+            <if test="callname != null and callname != ''">
+                AND name LIKE CONCAT('%', #{callname}, '%')
+            </if>
+            <if test="college != null and college != ''">
+                AND college LIKE CONCAT('%', #{college}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!-- 新增学生（使用自增主键） -->
+    <insert id="add" parameterType="com.example.springdemo.domain.Clazz"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO calls (callname, college)
+        VALUES (#{callname}, #{college})
+    </insert>
+
+    <!-- 按主键删除学生 -->
+    <delete id="removeById" parameterType="long">
+        DELETE FROM calls WHERE id = #{id}
+    </delete>
+
+    <!-- 按姓名/邮箱精确查询（可传入部分字段） -->
+    <select id="getByName" parameterType="com.example.springdemo.domain.Clazz" resultMap="CallMap">
+        SELECT id, callname, college FROM calls
+        <where>
+            <if test="id != null"> AND id = #{id} </if>
+            <if test="callname != null"> AND name = #{callname} </if>
+            <if test="college != null"> AND email = #{college} </if>
+        </where>
+        LIMIT 1
+    </select>
+
+    <!--  按id修改姓名和邮箱  -->
+    <update id="update" parameterType="com.example.springdemo.domain.Clazz">
+        UPDATE calls SET callname = #{callname}, college = #{college} WHERE id = #{id}
+    </update>
+
+</mapper>
